@@ -1,132 +1,62 @@
-<h1 align="center">
-  <img src="https://readme-typing-svg.herokuapp.com/?font=Righteous&size=35&center=true&vCenter=true&width=500&height=70&duration=4000&lines=Hey+there!+%F0%9F%91%8B;I'm+Dre!;I+Build+Things+That+Matter." alt="Hey there! I'm Dre!" />
-</h1>
-
-<h3 align="center">
-  Software Engineer • Product Builder • Curious Human
-</h3>
-
 <p align="center">
-  Based in Ho Chi Minh City, Vietnam 🇻🇳
+  <img src="./assets/saigon.svg" width="100%" alt="Hey, I'm Dre! Just code and smile! A pixel sunset over the Saigon River." />
 </p>
 
 <p align="center">
-  <a href="mailto:doantuankhai.work@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-333333?style=for-the-badge&logo=gmail&logoColor=red" alt="Email" />
-  </a>
-  <a href="https://www.linkedin.com/in/doan-tuan-khai/">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
-  <a href="https://github.com/drekhai123">
-    <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-  </a>
+  <strong>Software Engineer · Full-stack with a backend focus</strong><br />
+  Ho Chi Minh City, Vietnam
 </p>
 
----
+<p align="center">
+  <a href="mailto:doantuankhai.work@gmail.com"><img src="./assets/email.svg" height="24" alt="Email Dre" /></a>
+  <a href="https://www.linkedin.com/in/doan-tuan-khai/"><img src="./assets/linkedin.svg" height="24" alt="LinkedIn" /></a>
+  <a href="https://github.com/drekhai123"><img src="./assets/github.svg" height="24" alt="GitHub profile" /></a>
+</p>
 
-## 👋 A little about me
+I'm **Khải**, but you can call me **Dre**. I almost studied marketing. My first few programming classes were rough, but things started to click when I learned about objects in Java. I went on to study Software Engineering at FPT University and graduated in 2026.
 
-I'm Khải, but you can call me **Dre**.
+I like following a single click all the way from the screen to the database and back. My favorite part is finding the one rule that makes a feature trickier than it looks.
 
-I'm a software engineer who enjoys building products from the
-first idea to launch, with a particular interest in backend
-engineering.
+## 🧰 Tools I've used
 
-One of my favorite things about software is figuring out what
-happens behind a single click, from the user interface and API
-calls to the database and everything in between.
+<p>
+  <img src="./assets/cs.svg" height="32" alt="C#" />
+  <img src="./assets/dotnet.svg" height="32" alt="ASP.NET Core" />
+  <img src="./assets/ts.svg" height="32" alt="TypeScript" />
+  <img src="./assets/nest.svg" height="32" alt="NestJS" />
+  <img src="./assets/next.svg" height="32" alt="Next.js" />
+  <img src="./assets/postgres.svg" height="32" alt="PostgreSQL" />
+</p>
 
-I like experimenting with AI, exploring new technologies, and
-seeing how quickly I can turn an idea into something people
-can actually use.
+I’m most at home in .NET. I’ve also used Next.js, NestJS and PostgreSQL. These days I’m exploring system design, self-hosting and ways to use AI in everyday apps.
 
-- 🎓 Software Engineering graduate from FPT University.
-- 💻 Interested in full-stack development, especially backend systems.
-- 🧠 Exploring AI engineering and software architecture.
-- 🛠️ Curious about infrastructure, homelabs and self-hosting.
-- 🌱 Working on my programming fundamentals and system design skills.
-- 🤝 Always happy to meet people who enjoy building things.
+## 📊 GitHub activity
 
----
+<a href="https://github.com/search?q=author%3Adrekhai123+is%3Apublic&amp;type=commits&amp;s=author-date&amp;o=desc"><img src="./assets/activity.svg" width="100%" alt="Public GitHub commits by year and recent activity for drekhai123. Open the latest public commit history." /></a>
 
-## 🧰 Technologies I've worked with
-
-### Backend & Programming
-
-<img src="https://skillicons.dev/icons?i=cs,dotnet,java,ts,nestjs" alt="C#, .NET, Java, TypeScript and NestJS" />
-
-### Frontend & Web
-
-<img src="https://skillicons.dev/icons?i=nextjs,ts" alt="Next.js and TypeScript" />
-
-### Databases & Infrastructure
-
-<img src="https://skillicons.dev/icons?i=postgres,prisma,cloudflare,vercel" alt="PostgreSQL, Prisma, Cloudflare and Vercel" />
-
-### Tools & Automation
-
-<img src="https://skillicons.dev/icons?i=git,github" alt="Git and GitHub" />
-
-I've also worked with Google OAuth, Cloudflare R2, Dokploy,
-UiPath and Microsoft Power Automate.
-
-These are technologies I've used across projects, coursework
-and experiments. My experience varies across them.
-
----
-
-## 🧠 What I'm exploring
-
-- **AI Engineering** — Finding practical ways to integrate AI
-  into everyday applications.
-- **System Design** — Understanding how different parts of
-  a system communicate and how design decisions affect it.
-- **Infrastructure** — Learning more about deploying and
-  self-hosting applications.
-- **Software Fundamentals** — Getting better at solving
-  problems and implementing solutions independently.
-
----
-
-## ⚡ How I like to build
-
-I usually start with a problem, sketch out how someone would
-use the product, and work backwards to figure out what needs
-to happen behind the scenes.
-
-AI is part of my development workflow. I use it to explore
-ideas, compare approaches and help with implementation.
-I also review the design for missing functionality and
-unnecessary complexity.
-
-I'm still learning, experimenting, and getting better at
-understanding the things I build.
-
----
+[See my latest public commits](https://github.com/search?q=author%3Adrekhai123+is%3Apublic&type=commits&s=author-date&o=desc) · Across default branches, by author date.
 
 ## 🎮 Beyond the keyboard
 
-- ⚽ I enjoy playing football.
-- 🎮 I've been a gamer for as long as I can remember.
-- 🎶 I used to play traditional Vietnamese musical instruments
-  at university.
-- 🚶 I enjoy bringing people together and building communities.
-- 🤖 I like trying out new AI models just to see what they can do.
-- 🤡 Creepers are still my biggest fear.
+<img src="./assets/playing.svg" width="275" alt="Now playing — Side quests" />
 
----
+- ⚽ I play football when I’m away from my keyboard.
+- 🎶 I played traditional Vietnamese instruments in a university club.
+- 🧪 I like trying the same idea with different AI models to see where their answers diverge.
 
-## 🤝 Let's connect
+<details>
+<summary>🔒 Open the mystery chest</summary>
 
-Have an interesting idea, a project you'd like to collaborate
-on, or just want to talk about technology, AI or games?
+*Pssssssst…*
 
-Feel free to reach out!
+Yep. Creepers are still my biggest fear. 🤡
 
-📩 [doantuankhai.work@gmail.com](mailto:doantuankhai.work@gmail.com)
+</details>
 
 ---
 
 <p align="center">
-  <i>Just code and smile! ⭐</i>
+  <img src="./assets/hearts.svg" width="60" alt="Three pixel hearts" /><br />
+  <strong>I build things that matter.</strong><br />
+  <a href="mailto:doantuankhai.work@gmail.com">doantuankhai.work@gmail.com</a> · <a href="https://www.linkedin.com/in/doan-tuan-khai/">LinkedIn</a> · <a href="https://github.com/drekhai123">GitHub</a>
 </p>
