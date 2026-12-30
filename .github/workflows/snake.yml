@@ -1,97 +1,188 @@
-name: GitHub Snake Game
 
-
+name: Monthly profile activity
 
 on:
-
-  # Schedule the workflow to run daily at midnight UTC
-
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snake.yml']
   schedule:
-
-    - cron: "0 0 * * *"
-
-
-
-  # Allow manual triggering of the workflow
-
+    - cron: '17 0 1 * *'  # 07:17 in Vietnam on the first of every month
   workflow_dispatch:
 
+permissions:
+  contents: write
 
-
-  # Trigger the workflow on pushes to the main branch
-
-  push:
-
-    branches:
-
-      - main
-
-
+concurrency: monthly-profile-activity
 
 jobs:
-
-  generate:
-
+  refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
-    timeout-minutes: 10
-
-
-
+    timeout-minutes: 8
     steps:
-
-      # Step 1: Checkout the repository
-
-      - name: Checkout Repository
-
-        uses: actions/checkout@v3
-
-
-
-      # Step 2: Generate the snake animations
-
-      - name: Generate GitHub Contributions Snake Animations
-
-        uses: Platane/snk@v3
-
-        with:
-
-          # GitHub username to generate the animation for
-
-          github_user_name: ${{ github.repository_owner }}
-
-
-
-          # Define the output files and their configurations
-
-          outputs: |
-
-            dist/github-snake.svg
-
-            dist/github-snake-dark.svg?palette=github-dark
-
-            dist/ocean.gif?color_snake=orange&color_dots=#bfd6f6,#8dbdff,#64a1f4,#4b91f1,#3c7dd9
-
+      - uses: actions/checkout@v7
+      - name: Fetch public commits and draw the chart and snake
         env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'END_ACTIVITY_JS'
+          // Node 22+ with built-in fetch. Only aggregate public counts are written.
+          import { writeFile } from 'node:fs/promises'
+          import { setTimeout as sleep } from 'node:timers/promises'
 
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          const day = 86400000
+          const iso = ms => new Date(ms).toISOString().slice(0, 10)
+          const now = Date.now()
+          const today = Date.parse(iso(now))
+          const first = today - 364 * day
+          const start = first - new Date(first).getUTCDay() * day
+          const daily = new Map()
+          const years = []
+          const query = 'author:drekhai123 is:public'
+          const headers = { Accept: 'application/vnd.github+json' }
+          if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN
+
+          async function search(filter, page = 1, limit = 100) {
+            const url = new URL('https://api.github.com/search/commits')
+            url.search = new URLSearchParams({ q: query + filter, per_page: limit, page, sort: 'author-date', order: 'asc' })
+            for (let attempt = 0; attempt < 3; attempt++) {
+              const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) })
+              if (response.ok) {
+                const result = await response.json()
+                if (result.incomplete_results === false && Number.isSafeInteger(result.total_count)
+                    && Array.isArray(result.items)) return result
+              } else if (![403, 429, 502, 503, 504].includes(response.status)) {
+                throw Error('GitHub commit search failed, HTTP ' + response.status)
+              }
+              if (attempt < 2) await sleep([403, 429].includes(response.status) ? 65000 : 4000)
+            }
+            throw Error('Search unavailable or incomplete. Keeping the previous chart.')
+          }
+
+          // Search returns at most 1,000 items for a single query. Split a busy period in half.
+          async function collect(lo, hi) {
+            const filter = ' author-date:' + iso(lo) + '..' + iso(hi)
+            const result = await search(filter)
+            const count = result.total_count
+            if (lo === hi) {
+              daily.set(iso(lo), count)
+              return count
+            }
+            if (count > 1000) {
+              const mid = lo + Math.floor((hi - lo) / day / 2) * day
+              return await collect(lo, mid) + await collect(mid + day, hi)
+            }
+            const rows = result.items
+            for (let page = 2; page <= Math.ceil(count / 100); page++) {
+              rows.push(...(await search(filter, page)).items)
+            }
+            if (rows.length !== count || new Set(rows.map(row => row.sha)).size !== count)
+              throw Error('Search changed during pagination. Keeping the previous chart.')
+            for (const row of rows) {
+              const date = iso(Date.parse(row.commit.author.date))
+              daily.set(date, (daily.get(date) || 0) + 1)
+            }
+            return count
+          }
+
+          const all = await search('', 1, 1)
+          if (!all.items.length) throw Error('No indexed public commits. Keeping the previous chart.')
+          const firstYear = new Date(all.items[0].commit.author.date).getUTCFullYear()
+          const lastYear = new Date(today).getUTCFullYear()
+          for (let y = firstYear; y <= lastYear; y++) {
+            const year = await search(' author-date:' + y + '-01-01..' + y + '-12-31', 1, 1)
+            years.push([y, year.total_count])
+          }
+          if (years.reduce((sum, [,n]) => sum + n, 0) !== all.total_count)
+            throw Error('Annual totals do not match. Keeping the previous chart.')
+          const recent = await collect(first, today)
+          const cols = 53, pitch = 15, x0 = 23
+          const divider = Math.max(207, 43 + years.length * 40)
+          const y0 = divider + 62
+          const height = y0 + 137
+          const cream = '#fff4cf', cyan = '#78f2ee', dim = '#c8bde8'
+          const colors = ['#352e5c', '#886bd3', '#c08af8', '#ff869a', '#ffbc7a']
+          const month = ms => new Date(ms).toLocaleString('en-GB', {month:'short', timeZone:'UTC'})
+          const label = ms => new Date(ms).getUTCDate() + ' ' + month(ms) + ' ' + new Date(ms).getUTCFullYear()
+          const rect = (x,y,w,h,c,attrs='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${attrs}/>`
+          const text = (x,y,v,size,c,anchor='start') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${c}" font-family="Consolas,monospace">${v}</text>`
+          let body = rect(0,0,840,height,'#181637','rx="8"')
+          body += text(28,52,'PUBLIC COMMITS',26,cyan)
+          body += text(28,128,all.total_count,Math.min(68,375 / String(all.total_count).length),cream)
+          body += text(28,174,label(today),22,dim)
+          const max = Math.max(...years.map(([,n]) => n))
+          years.forEach(([year,n],i) => {
+            const y = 22 + (divider - 44) * (i + .5) / years.length
+            body += text(322,y+8,year,22,dim) + rect(396,y-10,320,20,'#352e5c')
+            body += rect(396,y-10,320*n/max,20,['#aa91ff','#ffae7b','#ff8fa4',cyan][i%4])
+            body += text(814,y+8,n,22,cream,'end')
+          })
+          body += rect(23,divider,792,2,'#4d4570')
+          body += text(23,divider+38,'LAST 365 DAYS',21,cyan)
+          body += text(814,divider+38,recent+' COMMITS',21,cream,'end')
+
+          // Walk horizontally, visiting the active cells in each week before moving on.
+          const route = [], cells = []
+          let row = 3
+          for (let col = 0; col < cols; col++) {
+            const active = []
+            for (let r = 0; r < 7; r++) {
+              const date = start + (col * 7 + r) * day
+              if (date < first || date > today) continue
+              const n = daily.get(iso(date)) || 0
+              const x = x0 + col*pitch, y = y0 + r*pitch
+              body += rect(x,y,12,12,colors[0],'rx="2"')
+              if (n) {
+                active.push(r)
+                cells.push({x,y,n})
+              }
+            }
+            const visit = () => route.push([x0 + col*pitch, y0 + row*pitch])
+            visit()
+            if (!active.length) continue
+            const ends = [active[0], active.at(-1)]
+            if (Math.abs(row-ends[1]) < Math.abs(row-ends[0])) ends.reverse()
+            for (const target of ends) while (row !== target) { row += Math.sign(target-row); visit() }
+          }
+          body += text(23,height-10,label(first),17,dim)
+          body += text(814,height-10,label(today),17,dim,'end')
+          const duration = Math.max(16,route.length*.145)
+          const pct = i => (100*(i+3)/(route.length+14)).toFixed(3)+'%'
+          const pos = ([x,y]) => `translate(${x}px,${y}px)`
+          let css = '@keyframes walk{0%{transform:'+pos(route[0])+'}'
+          route.forEach((point,i) => { css += pct(i)+'{transform:'+pos(point)+'}' })
+          css += '100%{transform:'+pos(route.at(-1))+'}}'
+          for (const {x,y,n} of cells) {
+            const i = route.findIndex(p => p[0] === x && p[1] === y)
+            if (i < 0) throw Error('Snake missed a day')
+            const color = colors[n >= 8 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1]
+            css += `@keyframes c${i}{0%,${pct(i)}{opacity:1}${pct(i+.1)},97%{opacity:.1}100%{opacity:1}}`
+            body += rect(x,y,12,12,color,`rx="2" style="animation:c${i} ${duration}s linear infinite"`)
+          }
+          if (cells.length) {
+            for (let i = 5; i >= 0; i--) {
+              const delay = i * duration/(route.length+14)
+              const [x,y] = route[10-i]
+              body += `<g transform="translate(${x} ${y})" opacity="${1-i*.12}" style="animation:walk ${duration}s step-end ${delay}s infinite">`
+              body += rect(0,0,12,12,cyan,'rx="2"')
+              if (!i) body += rect(2,3,3,3,'#181637') + rect(7,3,3,3,'#181637') + rect(3,9,6,1,'#181637')
+              body += '</g>'
+            }
+          }
+          css += '@media(prefers-reduced-motion:reduce){*{animation:none!important}}'
+          const title = all.total_count + ' public commits by drekhai123 through ' + label(today) + '. ' + recent + ' over 365 days.'
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="${height}" viewBox="0 0 840 ${height}"><title>${title}</title><style>${css}</style>${body}</svg>`
+          await writeFile('assets/activity.svg', svg)
+          console.log(title)
+          END_ACTIVITY_JS
+      - name: Save only the generated SVG
+        run: |
+          git add -- assets/activity.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh monthly profile activity" -- assets/activity.svg
+          git push origin HEAD:main
 
 
-
-      # Step 3: Deploy the generated files to the 'output' branch
-
-      - name: Deploy to Output Branch
-
-        uses: peaceiris/actions-gh-pages@v3
-
-        with:
-
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-          publish_dir: ./dist
-
-          publish_branch: output
-
-          # Optionally, you can set a custom commit message
-
-          commit_message: "Update snake animation [skip ci]"
